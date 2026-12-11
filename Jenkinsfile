@@ -1,56 +1,63 @@
-
 pipeline {
+
     agent any
+
+    tools {
+        jdk 'jdk25'
+        maven 'maven3'
+    }
 
     stages {
 
-        stage('Checkout GitHub') {
+        stage('Checkout') {
             steps {
                 checkout scm
-                echo 'Source code downloaded successfully'
             }
         }
 
-        stage('Maven Build') {
+        stage('Compile') {
             steps {
                 bat 'mvn clean compile'
             }
         }
 
-        stage('Run Tests') {
+        stage('Unit Testing') {
             steps {
                 bat 'mvn test'
             }
         }
 
-        stage('Package JAR') {
+        stage('Package') {
             steps {
                 bat 'mvn package'
             }
         }
 
-        stage('Build and Push Docker Image') {
+        stage('Docker Build') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKERHUB_USERNAME',
-                        passwordVariable: 'DOCKERHUB_PASSWORD'
-                    )
-                ]) {
-                    bat 'mvn jib:build'
-                }
+                bat 'docker build -t bankapp:1.0 .'
             }
         }
+
     }
 
     post {
+
         success {
-            echo 'BUILD SUCCESSFUL - Docker image pushed to DockerHub!'
+            echo 'Build completed successfully!'
+            echo 'Docker image created successfully!'
         }
 
         failure {
-            echo 'BUILD FAILED - Check Jenkins console output'
+            echo 'Pipeline failed. Check Console Output.'
+        }
+
+        always {
+            junit testResults: 'target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+
+            archiveArtifacts artifacts: 'target/*.jar',
+                             allowEmptyArchive: true
         }
     }
 }
