@@ -1,40 +1,12 @@
-package com.example.maven_github_grade;
+package com.example;
 
-/**
- * Hello world!
- */
-
-
-
-
-public class grade {
-
-    public static String calculateGrade(int marks) {
-
-        if (marks >= 90) {
-            return "A";
-        }
-        else if (marks >= 80) {
-            return "B";
-        }
-        else if (marks >= 70) {
-            return "C";
-        }
-        else if (marks >= 60) {
-            return "D";
-        }
-        else {
-            return "F";
-        }
-    }
+public class App {
 
     public static void main(String[] args) {
 
-        int marks = 85;
+        System.out.println("Welcome to Jenkins CI/CD!");
+        System.out.println("Maven Build Successful!");
+        System.out.println("Docker Image Created Successfully!");
 
-        String result = calculateGrade(marks);
-
-        System.out.println("Marks: " + marks);
-        System.out.println("Grade: " + result);
     }
 }
